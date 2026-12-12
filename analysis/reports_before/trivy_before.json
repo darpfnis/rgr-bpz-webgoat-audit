@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a26c46-e8f5-79cc-ab04-1b66d563ae2a",
+  "CreatedAt": "2026-12-12T22:01:56.213646068Z",
+  "ArtifactName": "/opt/rgr/libscan",
+  "ArtifactType": "filesystem"
+}

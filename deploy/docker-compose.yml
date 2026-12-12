@@ -1,0 +1,24 @@
+# Ізольоване розгортання цілі аудиту (РГР, варіант 9 — OWASP WebGoat, Java).
+# Порт публікується ВИКЛЮЧНО на 127.0.0.1. Мережа без маршруту назовні.
+# Ціль — навчальний застосунок OWASP WebGoat; застосовувати засоби аудиту
+# дозволено лише до цієї власної розгорнутої цілі.
+name: rgr-v9-target
+services:
+  webgoat:
+    image: eclipse-temurin:23-jre
+    container_name: rgr-webgoat
+    working_dir: /app
+    volumes:
+      - ./webgoat-2025.3.jar:/app/webgoat.jar:ro
+    command: >
+      java -Dwebgoat.port=8080 -Dwebgoat.host=0.0.0.0
+           -Dwebwolf.port=9090 -Dwebwolf.host=0.0.0.0
+           -jar /app/webgoat.jar
+    ports:
+      - "127.0.0.1:8080:8080"   # WebGoat (ціль)
+      - "127.0.0.1:9090:9090"   # WebWolf (допоміжний приймач пошти)
+    networks: [rgr-isolated]
+    restart: "no"
+networks:
+  rgr-isolated:
+    driver: bridge

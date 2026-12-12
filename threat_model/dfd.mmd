@@ -1,0 +1,40 @@
+%% DFD цілі аудиту — OWASP WebGoat (РГР, варіант 9). Профіль: автентифікація та сесії.
+%% Чотири типи елементів: зовнішня сутність (([...])), процес ([...]),
+%% сховище ([(...)]), потік (стрілки). Дві межі довіри — subgraph.
+flowchart LR
+    attacker([Зловмисник]):::ext
+    user([Автентифікований користувач]):::ext
+
+    subgraph TB1[Межа довіри: браузер / мережа]
+        browser[Браузер користувача]
+    end
+
+    subgraph TB2[Межа довіри: застосунок WebGoat - контейнер]
+        login[Підсистема входу та сесій]
+        jwt[Видавання й перевірка JWT]
+        lesson[Логіка уроків - автентифікація]
+        admin[Адміністративні функції]
+    end
+
+    subgraph TB3[Межа довіри: сховище]
+        db[(HSQLDB: користувачі, прогрес)]
+    end
+
+    subgraph TB4[Внутрішня мережа стенда]
+        webwolf[WebWolf: приймач пошти / JKU]
+    end
+
+    user -->|HTTPS: логін, пароль| browser
+    attacker -->|перехоплені/підроблені токени й cookie| browser
+    browser -->|POST /login, /register.mvc| login
+    browser -->|Cookie: access_token JWT| jwt
+    browser -->|Cookie: hijack_cookie / spoof_auth| lesson
+    login -->|SQL: SELECT/INSERT users| db
+    jwt -->|перевірка підпису HS256/HS512| lesson
+    lesson -->|GET JKU/kid -> ключ| webwolf
+    admin -->|SQL| db
+    db -->|рядки користувачів| login
+    lesson -->|HTML / JSON відповідь| browser
+    browser -->|відповідь| user
+
+    classDef ext fill:#eee,stroke:#333,color:#000;

@@ -1,0 +1,32 @@
+# Власне правило статичного аналізу (Semgrep) для РГР, варіант 9.
+# Профіль аудиту — автентифікація та сесії. Правило виявляє характерний для цілі
+# небезпечний шаблон роботи з JWT: підпис застарілим викликом signWith(alg, key),
+# де алгоритм задається окремо від ключа. Такий виклик (API jjwt < 0.12) допускає
+# слабкі ключі та сплутування алгоритмів (зокрема alg:none) — CWE-327/CWE-347.
+# Безпечний замінник — типобезпечний signWith(key), що сам визначає алгоритм за ключем.
+rules:
+  - id: jwt-deprecated-signwith-explicit-alg
+    languages: [java]
+    severity: ERROR
+    message: >-
+      Підпис JWT застарілим викликом signWith(<алгоритм>, <ключ>) із окремо заданим
+      алгоритмом уможливлює слабкі ключі та атаки на поле alg (CWE-327, CWE-347).
+      Використовуйте типобезпечний signWith(<ключ>), де алгоритм визначається ключем.
+    metadata:
+      cwe: ["CWE-327", "CWE-347"]
+      owasp: ["A02:2021 Cryptographic Failures"]
+      variant: 9
+    patterns:
+      - pattern: $B.signWith($ALG, $KEY)
+
+  - id: jwt-parse-without-signature-verification
+    languages: [java]
+    severity: ERROR
+    message: >-
+      Розбір JWT методом parseClaimsJwt(...) не перевіряє підпис токена (CWE-347).
+      Для автентифікаційних токенів застосовуйте parseClaimsJws(...) із довіреним ключем.
+    metadata:
+      cwe: ["CWE-347"]
+      variant: 9
+    patterns:
+      - pattern: $P.parseClaimsJwt($T)

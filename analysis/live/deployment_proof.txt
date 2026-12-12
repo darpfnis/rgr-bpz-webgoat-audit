@@ -1,0 +1,14 @@
+# Доказ розгортання ізольованої цілі (РГР в9)
+## docker ps
+rgr-webgoat	Up 36 seconds	127.0.0.1:8080->8080/tcp, 127.0.0.1:9090->9090/tcp
+## docker network (isolated, no external route published; ports bound to 127.0.0.1 only)
+Ports={"8080/tcp":[{"HostIp":"127.0.0.1","HostPort":"8080"}],"9090/tcp":[{"HostIp":"127.0.0.1","HostPort":"9090"}]}
+## HTTP GET http://127.0.0.1:8080/WebGoat/login (response headers)
+HTTP/1.1 200 
+Content-Type: text/html;charset=UTF-8
+Content-Language: en-US
+Transfer-Encoding: chunked
+Date: Sat, 12 Dec 2026 22:29:03 GMT
+
+## Title:
+<title>Login Page</title>

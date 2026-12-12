@@ -1,0 +1,5 @@
+HTTP/1.1 302 
+Location: http://127.0.0.1:8080/WebGoat/login
+Content-Length: 0
+Date: Sat, 12 Dec 2026 22:25:45 GMT
+
